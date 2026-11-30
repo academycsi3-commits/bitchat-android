@@ -16,11 +16,14 @@ class BitchatApplication : Application() {
         // Start the single process-wide power policy before transport components are constructed.
         com.bitchat.android.mesh.PowerManager.getInstance(this).start()
 
-        // Initialize Tor first so any early network goes over Tor
-        try {
-            val torProvider = ArtiTorManager.getInstance()
-            torProvider.init(this)
-        } catch (_: Exception){}
+        // Initialize Tor first so any early network goes over Tor.
+        // The offline (Burkina) build never starts Tor.
+        if (!com.bitchat.android.net.NetworkPolicy.offlineOnly) {
+            try {
+                val torProvider = ArtiTorManager.getInstance()
+                torProvider.init(this)
+            } catch (_: Exception){}
+        }
 
         // Initialize relay directory (loads assets/nostr_relays.csv)
         RelayDirectory.initialize(this)

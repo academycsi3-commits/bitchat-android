@@ -83,6 +83,33 @@ jobs:
           name: Debug-apk
           path: app/build/outputs/apk/debug/*.apk
 
+  build-burkina:
+    name: Build Burkina offline debug APK
+    runs-on: ubuntu-24.04
+    needs: verify
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
+      - name: Set up pinned JDK
+        uses: actions/setup-java@03ad4de0992f5dab5e18fcb136590ce7c4a0ac95 # v5
+        with:
+          distribution: temurin
+          java-version: ${{ env.SETUP_JAVA_VERSION }}
+
+      - name: Set up and validate Gradle
+        uses: gradle/actions/setup-gradle@3f131e8634966bd73d06cc69884922b02e6faf92 # v6.2.0
+
+      - name: Build Burkina offline debug APK
+        run: ./gradlew assembleDebug -Pburkina=true
+
+      - name: Upload Burkina offline debug APK
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: Burkina-offline-debug-apk
+          path: app/build/outputs/apk/debug/*universal*.apk
+
   reproducible-build:
     name: Reproducible release build ${{ matrix.replica }}
     runs-on: ubuntu-24.04

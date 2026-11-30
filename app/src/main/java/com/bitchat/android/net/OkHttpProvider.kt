@@ -71,6 +71,10 @@ object OkHttpProvider {
     }
 
     private fun baseBuilderForCurrentProxy(): Pair<OkHttpClient.Builder, Route> {
+        if (NetworkPolicy.offlineOnly) {
+            // Offline build: fail every request closed before any socket is opened.
+            return OkHttpClient.Builder().addInterceptor(OfflineModeInterceptor) to Route.DIRECT
+        }
         val builder = OkHttpClient.Builder()
         val torProvider = ArtiTorManager.getInstance()
         val socks: InetSocketAddress? = torProvider.currentSocksAddress()

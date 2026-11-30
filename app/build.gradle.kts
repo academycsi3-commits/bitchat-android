@@ -9,6 +9,9 @@ plugins {
 // Opt-in instrumentation of the minified variant; production release signing is unchanged.
 val releaseUiTests = providers.gradleProperty("releaseUiTests").orNull == "true"
 val composerUiTests = providers.gradleProperty("composerUiTests").orNull == "true"
+// Burkina offline build: `./gradlew assembleDebug -Pburkina=true` blocks all internet traffic
+// (Nostr, Tor, downloads) and keeps Bluetooth, Wi-Fi Aware and local hotspot sharing.
+val burkinaOfflineBuild = providers.gradleProperty("burkina").orNull == "true"
 require(!(releaseUiTests && composerUiTests)) { "Select one UI test configuration" }
 
 val githubReleaseCertSha256 = providers
@@ -43,6 +46,8 @@ android {
             "GITHUB_RELEASE_CERT_SHA256",
             "\"$normalizedGithubReleaseCertSha256\""
         )
+        buildConfigField("boolean", "OFFLINE_ONLY", burkinaOfflineBuild.toString())
+        if (burkinaOfflineBuild) versionNameSuffix = "-burkina"
 
         testInstrumentationRunner = if (composerUiTests) {
             "com.bitchat.android.ui.ComposerPanicTestRunner"
