@@ -1,0 +1,51 @@
+name: Burkina test APK
+
+# Publishes the Burkina offline debug APK as a pre-release so testers can
+# download it from a phone without signing in to GitHub.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, "burkina/**"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: burkina-test-apk
+  cancel-in-progress: true
+
+env:
+  SETUP_JAVA_VERSION: 21.0.11+10.0.LTS
+
+jobs:
+  publish:
+    name: Publish Burkina test APK
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
+      - name: Set up pinned JDK
+        uses: actions/setup-java@03ad4de0992f5dab5e18fcb136590ce7c4a0ac95 # v5
+        with:
+          distribution: temurin
+          java-version: ${{ env.SETUP_JAVA_VERSION }}
+
+      - name: Set up and validate Gradle
+        uses: gradle/actions/setup-gradle@3f131e8634966bd73d06cc69884922b02e6faf92 # v6.2.0
+
+      - name: Build Burkina offline debug APK
+        run: ./gradlew assembleDebug -Pburkina=true
+
+      - name: Publish pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/outputs/apk/debug/*universal*.apk kibare-burkina-test.apk
+          gh release delete kibare-test --yes --cleanup-tag || true
+          gh release create kibare-test kibare-burkina-test.apk \
+            --prerelease \
+            --target "$GITHUB_SHA" \
+            --title "Kibaré : version de test hors ligne" \
+            --notes "APK de test (debug) de la version Burkina hors ligne, construit depuis ${GITHUB_REF_NAME} (${GITHUB_SHA::7}). Ne pas diffuser largement : version non auditée."

@@ -287,6 +287,8 @@ class ArtiTorManager internal constructor(
     }
 
     suspend fun applyMode(application: Application, mode: TorMode) {
+        // Offline build: Tor is never started, so there is nothing to start or stop.
+        if (NetworkPolicy.offlineOnly) return
         applyMutex.withLock {
             try {
                 desiredMode = mode
@@ -712,5 +714,5 @@ class ArtiTorManager internal constructor(
         }
     }
 
-    fun isTorAvailable(): Boolean = true
+    fun isTorAvailable(): Boolean = !NetworkPolicy.offlineOnly
 }
